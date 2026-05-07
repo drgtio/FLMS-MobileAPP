@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:injectable/injectable.dart';
@@ -77,21 +78,44 @@ class FcmTokenService {
     final user = await _storage.getUser();
     if (user?.token == null) return;
 
-    try {
-      final useCase = getIt<RegisterDeviceUseCase>();
-      await useCase(
-        registrationId: token,
-        platform: Platform.isAndroid ? 'Android' : 'IOS',
-      );
-      debugPrint('[FCM] Token registered successfully');
-    } catch (e) {
-      debugPrint('[FCM] Token registration failed: $e — retrying in 5s');
-      Future.delayed(
-        const Duration(seconds: 5),
-        () => _tryRegisterToken(token),
-      );
-    }
+    await attemptRegistration(
+      useCase: getIt<RegisterDeviceUseCase>(),
+      token: token,
+      platform: Platform.isAndroid ? 'Android' : 'IOS',
+    );
   }
+
+  // Bounded retry with exponential backoff. Public for tests.
+  // Returns true on success, false after exhausting maxAttempts.
+  @visibleForTesting
+  static Future<bool> attemptRegistration({
+    required RegisterDeviceUseCase useCase,
+    required String token,
+    required String platform,
+    int maxAttempts = 5,
+    Duration baseDelay = const Duration(seconds: 5),
+    Future<void> Function(Duration) wait = _defaultWait,
+  }) async {
+    for (var attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        await useCase(registrationId: token, platform: platform);
+        debugPrint('[FCM] Token registered successfully');
+        return true;
+      } catch (e) {
+        if (attempt == maxAttempts) {
+          debugPrint('[FCM] Token registration failed after $maxAttempts attempts: $e');
+          return false;
+        }
+        // Exponential backoff: 5s, 10s, 20s, 40s
+        final delay = baseDelay * (1 << (attempt - 1));
+        debugPrint('[FCM] Attempt $attempt failed: $e — retrying in ${delay.inSeconds}s');
+        await wait(delay);
+      }
+    }
+    return false;
+  }
+
+  static Future<void> _defaultWait(Duration d) => Future.delayed(d);
 
   void _handleForegroundMessage(RemoteMessage message) {
     if (message.data['type'] != 'speed_limit_exceeded') return;
