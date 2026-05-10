@@ -27,6 +27,9 @@ class FcmTokenService {
 
   FcmTokenService(this._storage);
 
+  String? get currentToken => _pendingToken;
+  String get currentPlatform => Platform.isAndroid ? 'Android' : 'IOS';
+
   Future<void> init() async {
     await _createAndroidChannel();
     await _localNotifications.initialize(

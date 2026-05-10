@@ -52,11 +52,16 @@ class $LibCoreAssetsLocalizationsArGen {
   /// File path: lib/core/assets/localizations/ar/main.json
   String get main => 'lib/core/assets/localizations/ar/main.json';
 
+  /// File path: lib/core/assets/localizations/ar/notifications.json
+  String get notifications =>
+      'lib/core/assets/localizations/ar/notifications.json';
+
   /// File path: lib/core/assets/localizations/ar/vehicles.json
   String get vehicles => 'lib/core/assets/localizations/ar/vehicles.json';
 
   /// List of all assets
-  List<String> get values => [auth, common, drivers, main, vehicles];
+  List<String> get values =>
+      [auth, common, drivers, main, notifications, vehicles];
 }
 
 class $LibCoreAssetsLocalizationsEnGen {
@@ -74,11 +79,16 @@ class $LibCoreAssetsLocalizationsEnGen {
   /// File path: lib/core/assets/localizations/en/main.json
   String get main => 'lib/core/assets/localizations/en/main.json';
 
+  /// File path: lib/core/assets/localizations/en/notifications.json
+  String get notifications =>
+      'lib/core/assets/localizations/en/notifications.json';
+
   /// File path: lib/core/assets/localizations/en/vehicles.json
   String get vehicles => 'lib/core/assets/localizations/en/vehicles.json';
 
   /// List of all assets
-  List<String> get values => [auth, common, drivers, main, vehicles];
+  List<String> get values =>
+      [auth, common, drivers, main, notifications, vehicles];
 }
 
 class Assets {

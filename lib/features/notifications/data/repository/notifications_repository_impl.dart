@@ -13,11 +13,12 @@ class NotificationsRepositoryImpl implements NotificationsRepository {
   Future<void> registerDevice({
     required String registrationId,
     required String platform,
+    bool allowNotifications = true,
   }) async {
     final request = RegisterDeviceRequest(
       authenticationPlatform: platform == 'Android' ? 1 : 2,
       registrationId: registrationId,
-      allowNotifications: true,
+      allowNotifications: allowNotifications,
     );
     await _dataSource.registerDevice(request.toJson());
   }

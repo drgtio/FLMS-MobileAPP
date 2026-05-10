@@ -2,5 +2,9 @@
     "notifications": "الإشعارات",
     "mark_all_read": "تحديد الكل كمقروء",
     "no_notifications": "لا توجد إشعارات بعد",
-    "no_notifications_subtitle": "ستظهر تنبيهات تجاوز السرعة هنا"
+    "no_notifications_subtitle": "ستظهر تنبيهات تجاوز السرعة هنا",
+    "settings": "الإعدادات",
+    "speed_limit_alerts": "تنبيهات تجاوز السرعة",
+    "speed_limit_alerts_subtitle": "احصل على إشعار عند تجاوز مركبتك للحد المسموح للسرعة",
+    "preference_update_failed": "تعذرت مزامنة التفضيل. ستتم إعادة المحاولة عند فتح الشاشة لاحقًا."
 }

@@ -10,10 +10,12 @@ class RegisterDeviceUseCase {
   Future<void> call({
     required String registrationId,
     required String platform,
+    bool allowNotifications = true,
   }) {
     return _repository.registerDevice(
       registrationId: registrationId,
       platform: platform,
+      allowNotifications: allowNotifications,
     );
   }
 }

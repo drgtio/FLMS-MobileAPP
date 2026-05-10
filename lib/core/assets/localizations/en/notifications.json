@@ -2,5 +2,9 @@
     "notifications": "Notifications",
     "mark_all_read": "Mark all read",
     "no_notifications": "No notifications yet",
-    "no_notifications_subtitle": "Speed violation alerts will appear here"
+    "no_notifications_subtitle": "Speed violation alerts will appear here",
+    "settings": "Settings",
+    "speed_limit_alerts": "Speed limit alerts",
+    "speed_limit_alerts_subtitle": "Get notified when your vehicle exceeds the speed limit",
+    "preference_update_failed": "Couldn't sync preference. Will retry next time the screen opens."
 }
