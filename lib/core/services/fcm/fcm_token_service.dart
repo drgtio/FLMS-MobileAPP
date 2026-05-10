@@ -2,11 +2,10 @@ import 'dart:io';
 
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:injectable/injectable.dart';
 import 'package:v2x/core/di/service_locator.dart';
-import 'package:v2x/core/navigation/navigation_router.dart';
+import 'package:v2x/core/services/notifications/notification_navigation_service.dart';
 import 'package:v2x/core/storage/secure_storage_user.dart';
 import 'package:v2x/features/notifications/data/local/notification_local_repository.dart';
 import 'package:v2x/features/notifications/domain/models/speed_violation_payload.dart';
@@ -37,10 +36,19 @@ class FcmTokenService {
         android: AndroidInitializationSettings('@mipmap/ic_launcher'),
         iOS: DarwinInitializationSettings(),
       ),
-      onDidReceiveNotificationResponse: (_) => _navigateToVehicles(),
+      onDidReceiveNotificationResponse: (response) =>
+          _navigateToViolation(response.payload),
     );
 
     await FirebaseMessaging.instance.requestPermission(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+
+    // iOS: show notifications even when the app is in the foreground.
+    await FirebaseMessaging.instance
+        .setForegroundNotificationPresentationOptions(
       alert: true,
       badge: true,
       sound: true,
@@ -141,22 +149,19 @@ class FcmTokenService {
 
   void _handleNotificationTap(RemoteMessage message) {
     if (message.data['type'] != 'speed_limit_exceeded') return;
-    _navigateToVehicles();
+    _navigateToViolation(message.data['violationId'] as String?);
   }
 
-  void _navigateToVehicles() {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      router.go(AppRoutes.vehicles);
-    });
+  void _navigateToViolation(String? violationId) {
+    if (violationId == null || violationId.isEmpty) return;
+    getIt<NotificationNavigationService>().goToViolation(violationId);
   }
 
   Future<void> _handleInitialMessage() async {
     final message = await FirebaseMessaging.instance.getInitialMessage();
     if (message == null) return;
     if (message.data['type'] != 'speed_limit_exceeded') return;
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _navigateToVehicles();
-    });
+    _navigateToViolation(message.data['violationId'] as String?);
   }
 
   Future<void> _createAndroidChannel() async {

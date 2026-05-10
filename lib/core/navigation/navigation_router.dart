@@ -189,6 +189,14 @@ final GoRouter router = GoRouter(
       builder: (context, state) => const SettingsScreen(),
     ),
     GoRoute(
+      path: '${AppRoutes.violations}/:violationId',
+      name: 'violationDetail',
+      builder: (context, state) {
+        final id = state.pathParameters['violationId'] ?? '';
+        return _ViolationDetailPlaceholderScreen(violationId: id);
+      },
+    ),
+    GoRoute(
       path: AppRoutes.vehicleController,
       builder: (context, state) {
         final data = state.extra as Map<String, dynamic>?;
@@ -230,4 +238,20 @@ class AppRoutes {
   static const contactUs = '/lib/features/more/presentation/contactus';
   static const notifications = '/notifications';
   static const settings = '/settings';
+  static const violations = '/violations';
+}
+
+// Placeholder for MOB-002 deep-link. MOB-004 will replace this with the
+// real violation detail screen.
+class _ViolationDetailPlaceholderScreen extends StatelessWidget {
+  final String violationId;
+  const _ViolationDetailPlaceholderScreen({required this.violationId});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Violation')),
+      body: Center(child: Text('Violation $violationId')),
+    );
+  }
 }
