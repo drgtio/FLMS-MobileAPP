@@ -1,71 +1,138 @@
-# CLAUDE.md
+# [Project Name] — Claude Code Guide
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+<!-- 
+  Copy this file into each sub-project folder and fill in the blanks:
+  - drgt-devices-system/CLAUDE.md
+  - fleet-management-system/CLAUDE.md
+  - fleet-management-system-frontend/CLAUDE.md
+  - flms-mobileapp/CLAUDE.md
+  - speed-limit-service-fastpi/CLAUDE.md
+-->
+
+## Role in the Platform
+[One sentence: what this sub-project does and who depends on it]
+
+Example:
+- fleet-management-system: "Core backend API. All 3 frontends (web, mobile, admin) depend on this."
+- speed-limit-service-fastpi: "Standalone microservice called by FMS for speed zone enforcement."
+
+---
+
+## Tech Stack
+- **Language:** [Python 3.x / Node.js / etc.]
+- **Framework:** [FastAPI / Express / React Native / etc.]
+- **Database:** [PostgreSQL / MongoDB / etc.]
+- **Key libraries:** [list main ones]
+- **Test runner:** [pytest / jest / etc.]
+
+---
 
 ## Commands
 
 ```bash
-# Run the app
-flutter run
+# Start dev server
+[command]
 
-# Analyze / lint
-flutter analyze
+# Run all tests
+[command]
 
-# Code generation (after modifying models, DI, or API clients)
-flutter pub run build_runner build --delete-conflicting-outputs
+# Run single test file
+[command]
 
-# Watch mode for code generation during development
-flutter pub run build_runner watch --delete-conflicting-outputs
+# Lint
+[command]
+
+# Build / compile
+[command]
 ```
 
-There is no test suite currently in this project.
+---
 
-## Architecture
-
-Clean Architecture with feature modules under `lib/features/`. Each feature follows:
+## Project Structure
 
 ```
-features/feature_name/
-├── data/
-│   ├── di/                  # GetIt module for this feature
-│   ├── remote/              # Retrofit API client + JSON-serializable response models
-│   └── repository/          # Repository implementations
-├── domain/
-│   ├── models/              # Domain entities
-│   ├── repository/          # Abstract repository interfaces
-│   └── usecases/            # Business logic (one use case per action)
-└── presentation/
-    ├── *_screen.dart        # UI (Consumer of ChangeNotifier)
-    └── *_view_model.dart    # ChangeNotifier VM with ValueNotifier<ResultState<T>>
+src/
+├── api/          # Route handlers / controllers
+├── models/       # Data models / schemas
+├── services/     # Business logic
+├── repositories/ # DB queries (injected into services)
+├── middleware/   # Auth, validation, error handling
+└── tests/        # Mirrors src/ structure
 ```
 
-## Key Patterns
+---
 
-**State management:** Provider + `ValueNotifier<ResultState<T>>`. `ResultState` is a sealed class: `Idle | Loading | Success<T> | Error`. ViewModels call `RequestStateHandler.run()` to execute async actions and update state. Screens use `ValueListenableBuilder` to react.
+## Code Patterns to Follow
 
-**Dependency injection:** GetIt + `injectable`. Add `@injectable` to classes; run build_runner to regenerate `injection.config.dart`. DI is configured in `lib/core/di/` and each feature's `data/di/` folder.
+**Service layer example (Python/FastAPI):**
+```python
+# ✅ Services receive injected repo, never instantiate DB directly
+class VehicleService:
+    def __init__(self, repo: VehicleRepository):
+        self.repo = repo
+        self.logger = logging.getLogger(__name__)
 
-**API layer:** Dio + Retrofit. Define endpoints in `Remote{Feature}DataSource` with `@RestApi`. Response models use `@JsonSerializable`. Run build_runner after changing API clients or models.
+    def get_active_vehicles(self, fleet_id: str) -> list[Vehicle]:
+        self.logger.info("Fetching active vehicles", extra={"fleet_id": fleet_id})
+        return self.repo.find_by_fleet_and_status(fleet_id, status="active")
+```
 
-**Navigation:** GoRouter with named routes as constants in `AppRoutes`. Use `context.goNamed()` / `context.pushNamed()`. Pass extra data via the `extra` parameter as a map.
+**Route handler example:**
+```python
+# ✅ Handlers are thin — validate input, call service, return response
+@router.get("/vehicles/{fleet_id}")
+async def get_vehicles(fleet_id: str, service: VehicleService = Depends()):
+    return service.get_active_vehicles(fleet_id)
+```
 
-**Localization:** EasyLocalization with en/ar JSON files in `lib/core/assets/localizations/`. Use `.tr()` extension on snake_case keys.
+---
 
-**Asset references:** FlutterGen generates typed accessors in `lib/gen/`. Reference assets via `Assets.images.foo` rather than raw strings.
+## Testing Approach
 
-## Naming Conventions
+```python
+# ✅ Mock injected dependencies — never hit real DB in unit tests
+def test_get_active_vehicles_returns_only_active():
+    mock_repo = Mock(spec=VehicleRepository)
+    mock_repo.find_by_fleet_and_status.return_value = [vehicle_fixture]
 
-| Layer | Pattern | Example |
-|---|---|---|
-| Use case | `{Action}UseCase` | `GetVehiclesAreaUseCase` |
-| Repository | `{Feature}Repository` / `{Feature}RepositoryImpl` | `DriversRepositoryImpl` |
-| ViewModel | `{Feature}ViewModel` | `VehiclesViewModel` |
-| Remote data source | `Remote{Feature}DataSource` | `RemoteVehiclesDataSource` |
-| API models | `Remote{Entity}Model` | `RemoteVehicleModel` |
-| Domain entities | `{Entity}Entity` | `VehicleEntity` |
+    service = VehicleService(repo=mock_repo)
+    result = service.get_active_vehicles("fleet-123")
 
-## Backend
+    assert len(result) == 1
+    mock_repo.find_by_fleet_and_status.assert_called_once_with("fleet-123", status="active")
+```
 
-Base URL: `https://v2x-backend-app-yumyj.ondigitalocean.app/app/api/`
+---
 
-Auth uses JWT with a refresh token interceptor (`RefreshTokenInterceptor`). Tokens are stored in `flutter_secure_storage`.
+## Environment Variables
+
+```bash
+# Required — copy .env.example to .env and fill in
+DATABASE_URL=
+SECRET_KEY=
+[other vars]
+```
+
+Never commit `.env`. Always update `.env.example` when adding a new variable.
+
+---
+
+## Key Interfaces with Other Projects
+
+[Describe what this project exposes or consumes]
+
+Examples:
+- "Exposes REST API on port 8000. Consumed by FMSFE and MOB."
+- "Calls FMS /api/vehicles endpoint to validate fleet membership."
+- "Publishes location events to Redis channel `vehicle.location`."
+
+---
+
+## Known Patterns / Decisions
+
+[Document any non-obvious architectural decisions made]
+
+Example:
+- "Pagination is cursor-based (not offset) because fleet lists can be very large."
+- "Speed zone checks are async — fire and forget, result stored in DB."
+- "Auth tokens expire in 7 days; refresh tokens in 30 days."
