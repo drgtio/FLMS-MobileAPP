@@ -32,6 +32,8 @@ import 'package:v2x/features/notifications/presentation/notifications_screen.dar
 import 'package:v2x/features/settings/presentation/settings_screen.dart';
 import 'package:v2x/features/vehicles/presentation/vehicles_list_screen.dart';
 import 'package:v2x/features/vehicles/presentation/vehicles_list_view_model.dart';
+import 'package:v2x/features/speed_violations/presentation/violations_list_screen.dart';
+import 'package:v2x/features/speed_violations/presentation/violations_list_view_model.dart';
 import 'package:v2x/main.dart';
 
 final GoRouter router = GoRouter(
@@ -84,6 +86,16 @@ final GoRouter router = GoRouter(
                 create: (_) => getIt<HomeViewModel>(),
                 child: const HomeScreen(),
               ),
+        ),
+        GoRoute(
+          path: AppRoutes.violationsList,
+          name: 'violationsList',
+          builder: (context, state) {
+            return ChangeNotifierProvider<ViolationsListViewModel>(
+              create: (_) => getIt<ViolationsListViewModel>(),
+              child: const ViolationsListScreen(),
+            );
+          },
         ),
       ],
     ),
@@ -239,6 +251,7 @@ class AppRoutes {
   static const notifications = '/notifications';
   static const settings = '/settings';
   static const violations = '/violations';
+  static const violationsList = '/violations-list';
 }
 
 // Placeholder for MOB-002 deep-link. MOB-004 will replace this with the
