@@ -44,11 +44,15 @@ class _ViolationsListScreenState extends State<ViolationsListScreen> {
     super.dispose();
   }
 
-  void _handleTap(String violationId) {
+  void _handleTap(RemoteViolationModel item) {
     if (widget.onTapViolation != null) {
-      widget.onTapViolation!(violationId);
+      widget.onTapViolation!(item.violationId ?? '');
     } else {
-      GoRouter.of(context).push('${AppRoutes.violations}/$violationId');
+      // Pass the full object so the detail screen skips a redundant API fetch.
+      GoRouter.of(context).push(
+        '${AppRoutes.violations}/${item.violationId}',
+        extra: item,
+      );
     }
   }
 
@@ -88,7 +92,7 @@ class _ViolationsListScreenState extends State<ViolationsListScreen> {
                     final item = vm.items[index];
                     return _ViolationRow(
                       item: item,
-                      onTap: () => _handleTap(item.violationId ?? ''),
+                      onTap: () => _handleTap(item),
                     );
                   },
                 ),

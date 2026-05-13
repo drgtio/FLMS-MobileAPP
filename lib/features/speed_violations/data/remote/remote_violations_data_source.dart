@@ -16,4 +16,9 @@ abstract class RemoteViolationsDataSource {
     @Query('page') int page,
     @Query('pageSize') int pageSize,
   );
+
+  @GET('/violations/{violationId}')
+  Future<RemoteViolationModel> getViolationById(
+    @Path('violationId') String violationId,
+  );
 }

@@ -32,6 +32,9 @@ import 'package:v2x/features/notifications/presentation/notifications_screen.dar
 import 'package:v2x/features/settings/presentation/settings_screen.dart';
 import 'package:v2x/features/vehicles/presentation/vehicles_list_screen.dart';
 import 'package:v2x/features/vehicles/presentation/vehicles_list_view_model.dart';
+import 'package:v2x/features/speed_violations/data/remote/response/remote_violation_model.dart';
+import 'package:v2x/features/speed_violations/presentation/violation_detail_screen.dart';
+import 'package:v2x/features/speed_violations/presentation/violation_detail_view_model.dart';
 import 'package:v2x/features/speed_violations/presentation/violations_list_screen.dart';
 import 'package:v2x/features/speed_violations/presentation/violations_list_view_model.dart';
 import 'package:v2x/main.dart';
@@ -205,7 +208,15 @@ final GoRouter router = GoRouter(
       name: 'violationDetail',
       builder: (context, state) {
         final id = state.pathParameters['violationId'] ?? '';
-        return _ViolationDetailPlaceholderScreen(violationId: id);
+        // extras are present when navigating from the history list; null on cold deep-link
+        final violation = state.extra as RemoteViolationModel?;
+        return ChangeNotifierProvider<ViolationDetailViewModel>(
+          create: (_) => getIt<ViolationDetailViewModel>(),
+          child: ViolationDetailScreen(
+            violationId: id,
+            violation: violation,
+          ),
+        );
       },
     ),
     GoRoute(
@@ -254,17 +265,3 @@ class AppRoutes {
   static const violationsList = '/violations-list';
 }
 
-// Placeholder for MOB-002 deep-link. MOB-004 will replace this with the
-// real violation detail screen.
-class _ViolationDetailPlaceholderScreen extends StatelessWidget {
-  final String violationId;
-  const _ViolationDetailPlaceholderScreen({required this.violationId});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: const Text('Violation')),
-      body: Center(child: Text('Violation $violationId')),
-    );
-  }
-}

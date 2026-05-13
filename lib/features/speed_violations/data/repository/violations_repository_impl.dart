@@ -32,4 +32,17 @@ class ViolationsRepositoryImpl implements ViolationsRepository {
       return Left(AppException(message: ex.message, exception: ex.exception));
     }
   }
+
+  @override
+  Future<Either<AppException, RemoteViolationModel>> getViolationById({
+    required String violationId,
+  }) async {
+    try {
+      final item = await _remote.getViolationById(violationId);
+      return Right(item);
+    } catch (e) {
+      final ex = ErrorHandler.handle(e);
+      return Left(AppException(message: ex.message, exception: ex.exception));
+    }
+  }
 }

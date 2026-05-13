@@ -12,4 +12,9 @@ abstract class ViolationsRepository {
     required int page,
     int pageSize,
   });
+
+  /// Returns a single violation by its unique [violationId].
+  Future<Either<AppException, RemoteViolationModel>> getViolationById({
+    required String violationId,
+  });
 }
